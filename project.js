@@ -225,30 +225,47 @@
     function openAt(i) {
       idx = i;
       expanded.src = imgs[idx].src;
-      overlay.classList.add('open');
-      document.body.style.overflow = 'hidden';
+      expanded.alt = imgs[idx].alt || 'Expanded project image';
+      if (!overlay.classList.contains('open')) {
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        if (closeBtn) closeBtn.focus();
+      }
     }
 
     function close() {
       overlay.classList.remove('open');
       expanded.src = '';
       document.body.style.overflow = '';
+      if (imgs[idx]) imgs[idx].focus();
     }
 
     function next() { if (imgs.length) openAt((idx + 1) % imgs.length); }
     function prev() { if (imgs.length) openAt((idx - 1 + imgs.length) % imgs.length); }
 
+    // Images and the overlay controls are plain elements in the markup, so make
+    // them reachable and operable from the keyboard.
+    function activate(el, fn) {
+      if (!el) return;
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.addEventListener('click', fn);
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
+      });
+    }
+
     imgs.forEach(function (img, i) {
-      img.addEventListener('click', function () { openAt(i); });
+      activate(img, function () { openAt(i); });
     });
 
     overlay.addEventListener('click', function (e) {
       if (e.target === overlay) close();
     });
 
-    closeBtn && closeBtn.addEventListener('click', close);
-    nextBtn && nextBtn.addEventListener('click', next);
-    prevBtn && prevBtn.addEventListener('click', prev);
+    activate(closeBtn, close);
+    activate(nextBtn, next);
+    activate(prevBtn, prev);
 
     document.addEventListener('keydown', function (e) {
       if (!overlay.classList.contains('open')) return;
